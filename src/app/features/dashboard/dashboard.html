@@ -1,0 +1,107 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h2>Dashboard</h2>
+    <p>Fictional applications visible to your demo role.</p>
+  </div>
+  @if (canCreate) {
+    <button class="btn btn-primary" type="button" (click)="create()" [disabled]="creating()">
+      {{ creating() ? 'Creating…' : 'Create application' }}
+    </button>
+  }
+</div>
+@if (createError()) {
+  <p class="text-danger" role="alert">{{ createError() }}</p>
+}
+
+<form [formGroup]="filters" class="row g-3 mb-4">
+  <div class="col-md-4">
+    <label class="form-label" for="search">Search business</label>
+    <input class="form-control" id="search" formControlName="search" type="search" />
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" formControlName="status">
+      <option value="">All statuses</option>
+      <option value="DRAFT">Draft</option>
+      <option value="SUBMITTED">Submitted</option>
+      <option value="IN_REVIEW">In review</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label" for="sort">Sort by</label>
+    <select class="form-select" id="sort" formControlName="sortBy">
+      <option value="businessName">Business</option>
+      <option value="status">Status</option>
+      <option value="updatedAt">Last updated</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="direction">Order</label>
+    <select class="form-select" id="direction" formControlName="direction">
+      <option value="asc">Ascending</option>
+      <option value="desc">Descending</option>
+    </select>
+  </div>
+</form>
+
+@if (loading()) {
+  <p role="status">Loading applications…</p>
+} @else if (error()) {
+  <p role="alert" class="text-danger">{{ error() }}</p>
+  <button class="btn btn-outline-primary" type="button" (click)="load()">Retry</button>
+} @else if (page(); as result) {
+  @if (result.items.length === 0) {
+    <p>No applications match your filters.</p>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <caption>
+          Applications
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Business</th>
+            <th scope="col">Status</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (application of result.items; track application.id) {
+            <tr>
+              <td>{{ application.businessName }}</td>
+              <td>{{ application.status }}</td>
+              <td>
+                <a
+                  [routerLink]="['/applications', application.id]"
+                  [attr.aria-label]="'View ' + application.businessName"
+                  >View</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="changePage(result.page - 1)"
+        [disabled]="result.page <= 1"
+      >
+        Previous
+      </button>
+      <span>Page {{ result.page }} · {{ result.totalItems }} applications</span>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="changePage(result.page + 1)"
+        [disabled]="result.page * result.pageSize >= result.totalItems"
+      >
+        Next
+      </button>
+    </div>
+  }
+}

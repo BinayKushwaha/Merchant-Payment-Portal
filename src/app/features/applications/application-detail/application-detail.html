@@ -1,0 +1,164 @@
+<a routerLink="/">Back to dashboard</a>
+@if (loading()) {
+  <p role="status">Loading application…</p>
+} @else if (error()) {
+  <p class="text-danger" role="alert">{{ error() }}</p>
+  <button class="btn btn-outline-primary" type="button" (click)="load()">Retry</button>
+} @else if (detail(); as application) {
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <div>
+      <h2>{{ application.businessName }}</h2>
+      <p>Status: {{ application.status }}</p>
+      @if (application.status !== 'DRAFT') {
+        <p>Assigned reviewer: {{ application.assignedReviewerId || 'Unassigned' }}</p>
+      }
+    </div>
+    @if (canEdit()) {
+      <a class="btn btn-primary" [routerLink]="['/applications', application.id, 'edit']"
+        >Edit draft</a
+      >
+    }
+  </div>
+  <section>
+    <h3>Business information</h3>
+    <p>Legal name: {{ application.business.legalName || 'Not provided' }}</p>
+    <p>Registration: {{ application.business.registrationNumber || 'Not provided' }}</p>
+  </section>
+  <section>
+    <h3>Owner information</h3>
+    <p>
+      Name: {{ application.owner.firstName || 'Not provided' }}
+      {{ application.owner.lastName || '' }}
+    </p>
+    <p>Email: {{ application.owner.email || 'Not provided' }}</p>
+    <p>Phone: {{ application.owner.phone || 'Not provided' }}</p>
+    <p>
+      National identifier:
+      {{ sensitive()?.nationalId || application.owner.nationalIdMasked || 'Not provided' }}
+    </p>
+  </section>
+  <section>
+    <h3>Banking details</h3>
+    <p>Bank: {{ application.banking.bankName || 'Not provided' }}</p>
+    <p>Account holder: {{ application.banking.accountHolderName || 'Not provided' }}</p>
+    <p>
+      Account number:
+      {{ sensitive()?.accountNumber || application.banking.accountNumberMasked || 'Not provided' }}
+    </p>
+    <p>
+      Routing number:
+      {{ sensitive()?.routingNumber || application.banking.routingNumberMasked || 'Not provided' }}
+    </p>
+    @if (canReveal()) {
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [disabled]="busy()"
+        (click)="toggleSensitive()"
+      >
+        {{ sensitive() ? 'Hide sensitive information' : 'Reveal sensitive information' }}
+      </button>
+    }
+  </section>
+  <section class="mt-4">
+    <h3>Risk history</h3>
+    @if (application.riskHistory.length === 0) {
+      <p>No risk assessments.</p>
+    } @else {
+      <ul>
+        @for (risk of application.riskHistory; track risk.id) {
+          <li>
+            {{ risk.level }} — {{ risk.description }}
+            @if (risk.reviewerId) {
+              by {{ risk.reviewerId }}
+            }
+            ({{ risk.recordedAt | date: 'medium' }})
+          </li>
+        }
+      </ul>
+    }
+  </section>
+  <section>
+    <h3>Review history</h3>
+    @if (application.reviews.length === 0) {
+      <p>No reviews yet.</p>
+    } @else {
+      <ul>
+        @for (review of application.reviews; track $index) {
+          <li>
+            {{ review.decision }} by {{ review.reviewerId }} ({{
+              review.reviewedAt | date: 'medium'
+            }})
+            @if (review.riskLevel) {
+              — Risk: {{ review.riskLevel }}
+            }
+            — {{ review.notes || 'No notes' }}
+          </li>
+        }
+      </ul>
+    }
+  </section>
+  @if (canReview()) {
+    <section class="mt-4">
+      <h3>Review decision</h3>
+      <label class="form-label" for="riskLevel">Risk level (required)</label>
+      <select
+        class="form-select mb-2"
+        id="riskLevel"
+        [formControl]="riskLevel"
+        [attr.aria-invalid]="riskRequired()"
+        [attr.aria-describedby]="riskRequired() ? 'risk-level-error' : null"
+        (change)="riskRequired.set(false)"
+      >
+        <option value="">Select a risk level</option>
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+      </select>
+      @if (riskRequired()) {
+        <p id="risk-level-error" class="text-danger" role="alert">Select a risk level.</p>
+      }
+      <label class="form-label" for="reviewNotes">Notes (required for rejection)</label>
+      <textarea
+        class="form-control mb-2"
+        id="reviewNotes"
+        [formControl]="notes"
+        [attr.aria-invalid]="notesRequired()"
+        [attr.aria-describedby]="notesRequired() ? 'review-notes-error' : null"
+        (input)="notesRequired.set(false)"
+      ></textarea>
+      @if (notesRequired()) {
+        <p id="review-notes-error" class="text-danger" role="alert">
+          Enter a reason before rejecting.
+        </p>
+      }
+      <div class="d-flex gap-2">
+        <button
+          class="btn btn-success"
+          type="button"
+          [disabled]="busy()"
+          (click)="review('APPROVED')"
+        >
+          Approve
+        </button>
+        <button
+          class="btn btn-danger"
+          type="button"
+          [disabled]="busy()"
+          (click)="review('REJECTED')"
+        >
+          Reject
+        </button>
+      </div>
+    </section>
+  }
+  @if (actionError()) {
+    <p class="text-danger mt-2" role="alert">{{ actionError() }}</p>
+    <button class="btn btn-outline-secondary" type="button" [disabled]="busy()" (click)="load()">
+      Refresh application
+    </button>
+  }
+  @if (actionMessage()) {
+    <p class="mt-2" role="status">{{ actionMessage() }}</p>
+  }
+}

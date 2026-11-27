@@ -1,0 +1,413 @@
+<div class="d-flex justify-content-between flex-wrap gap-2">
+  <h2>Merchant application</h2>
+  <a routerLink="/">Back to dashboard</a>
+</div>
+<p>Demo only: never enter real personal or banking data.</p>
+@if (loading()) {
+  <p role="status">Loading draft…</p>
+} @else if (loadError()) {
+  <p role="alert" class="text-danger">{{ loadError() }}</p>
+  <button class="btn btn-outline-primary" type="button" (click)="load()">Retry</button>
+} @else {
+  <p #stepHeading tabindex="-1" role="status" aria-live="polite">
+    Step {{ step() + 1 }} of 4:
+    @switch (step()) {
+      @case (0) {
+        Business
+      }
+      @case (1) {
+        Owner
+      }
+      @case (2) {
+        Banking
+      }
+      @case (3) {
+        Review
+      }
+    }
+  </p>
+  <p role="status" aria-live="polite">
+    @switch (saveStatus()) {
+      @case ('saved') {
+        Draft saved
+      }
+      @case ('pending') {
+        Changes waiting to save…
+      }
+      @case ('saving') {
+        Saving draft…
+      }
+      @case ('error') {
+        Unable to save draft. Your entries are still here.
+      }
+    }
+  </p>
+  @if (saveStatus() === 'error') {
+    <button class="btn btn-outline-primary mb-3" type="button" (click)="retrySave()">
+      Retry saving
+    </button>
+  }
+  <form #wizardForm [formGroup]="form" (ngSubmit)="submit()">
+    @switch (step()) {
+      @case (0) {
+        <fieldset formGroupName="business">
+          <legend>Business information</legend>
+          <div class="mb-3">
+            <label class="form-label" for="legalName">Legal business name</label>
+            <input
+              class="form-control"
+              id="legalName"
+              formControlName="legalName"
+              [attr.aria-invalid]="
+                form.controls.business.controls.legalName.touched &&
+                form.controls.business.controls.legalName.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.business.controls.legalName.touched &&
+                form.controls.business.controls.legalName.invalid
+                  ? 'legalNameError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.business.controls.legalName.touched &&
+              form.controls.business.controls.legalName.invalid
+            ) {
+              <p id="legalNameError" class="text-danger" role="alert">Enter a business name.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="registrationNumber">Registration number</label>
+            <input
+              class="form-control"
+              id="registrationNumber"
+              formControlName="registrationNumber"
+              [attr.aria-invalid]="
+                form.controls.business.controls.registrationNumber.touched &&
+                form.controls.business.controls.registrationNumber.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.business.controls.registrationNumber.touched &&
+                form.controls.business.controls.registrationNumber.invalid
+                  ? 'registrationError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.business.controls.registrationNumber.touched &&
+              form.controls.business.controls.registrationNumber.invalid
+            ) {
+              <p id="registrationError" class="text-danger" role="alert">
+                Enter a registration number.
+              </p>
+            }
+          </div>
+        </fieldset>
+      }
+      @case (1) {
+        <fieldset formGroupName="owner">
+          <legend>Owner information</legend>
+          <div class="mb-3">
+            <label class="form-label" for="firstName">First name</label
+            ><input
+              class="form-control"
+              id="firstName"
+              formControlName="firstName"
+              [attr.aria-invalid]="
+                form.controls.owner.controls.firstName.touched &&
+                form.controls.owner.controls.firstName.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.owner.controls.firstName.touched &&
+                form.controls.owner.controls.firstName.invalid
+                  ? 'firstNameError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.owner.controls.firstName.touched &&
+              form.controls.owner.controls.firstName.invalid
+            ) {
+              <p id="firstNameError" class="text-danger" role="alert">Enter a first name.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="lastName">Last name</label
+            ><input
+              class="form-control"
+              id="lastName"
+              formControlName="lastName"
+              [attr.aria-invalid]="
+                form.controls.owner.controls.lastName.touched &&
+                form.controls.owner.controls.lastName.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.owner.controls.lastName.touched &&
+                form.controls.owner.controls.lastName.invalid
+                  ? 'lastNameError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.owner.controls.lastName.touched &&
+              form.controls.owner.controls.lastName.invalid
+            ) {
+              <p id="lastNameError" class="text-danger" role="alert">Enter a last name.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label
+            ><input
+              class="form-control"
+              id="email"
+              type="email"
+              formControlName="email"
+              [attr.aria-invalid]="
+                form.controls.owner.controls.email.touched &&
+                form.controls.owner.controls.email.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.owner.controls.email.touched &&
+                form.controls.owner.controls.email.invalid
+                  ? 'emailError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.owner.controls.email.touched &&
+              form.controls.owner.controls.email.invalid
+            ) {
+              <p id="emailError" class="text-danger" role="alert">Enter a valid email address.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="phone">Phone</label
+            ><input
+              class="form-control"
+              id="phone"
+              type="tel"
+              formControlName="phone"
+              [attr.aria-invalid]="
+                form.controls.owner.controls.phone.touched &&
+                form.controls.owner.controls.phone.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.owner.controls.phone.touched &&
+                form.controls.owner.controls.phone.invalid
+                  ? 'phoneError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.owner.controls.phone.touched &&
+              form.controls.owner.controls.phone.invalid
+            ) {
+              <p id="phoneError" class="text-danger" role="alert">Enter a valid phone number.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="nationalId">National identifier</label
+            ><input
+              class="form-control"
+              id="nationalId"
+              type="password"
+              autocomplete="off"
+              formControlName="nationalId"
+              [attr.aria-invalid]="
+                form.controls.owner.controls.nationalId.touched &&
+                form.controls.owner.controls.nationalId.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.owner.controls.nationalId.touched &&
+                form.controls.owner.controls.nationalId.invalid
+                  ? 'nationalIdError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.owner.controls.nationalId.touched &&
+              form.controls.owner.controls.nationalId.invalid
+            ) {
+              <p id="nationalIdError" class="text-danger" role="alert">
+                Enter at least four characters.
+              </p>
+            }
+          </div>
+        </fieldset>
+      }
+      @case (2) {
+        <fieldset formGroupName="banking">
+          <legend>Banking details</legend>
+          <div class="mb-3">
+            <label class="form-label" for="bankName">Bank name</label
+            ><input
+              class="form-control"
+              id="bankName"
+              formControlName="bankName"
+              [attr.aria-invalid]="
+                form.controls.banking.controls.bankName.touched &&
+                form.controls.banking.controls.bankName.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.banking.controls.bankName.touched &&
+                form.controls.banking.controls.bankName.invalid
+                  ? 'bankNameError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.banking.controls.bankName.touched &&
+              form.controls.banking.controls.bankName.invalid
+            ) {
+              <p id="bankNameError" class="text-danger" role="alert">Enter a bank name.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="accountHolderName">Account holder name</label
+            ><input
+              class="form-control"
+              id="accountHolderName"
+              formControlName="accountHolderName"
+              [attr.aria-invalid]="
+                form.controls.banking.controls.accountHolderName.touched &&
+                form.controls.banking.controls.accountHolderName.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.banking.controls.accountHolderName.touched &&
+                form.controls.banking.controls.accountHolderName.invalid
+                  ? 'holderError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.banking.controls.accountHolderName.touched &&
+              form.controls.banking.controls.accountHolderName.invalid
+            ) {
+              <p id="holderError" class="text-danger" role="alert">
+                Enter the account holder name.
+              </p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="accountNumber">Account number</label
+            ><input
+              class="form-control"
+              id="accountNumber"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="accountNumber"
+              [attr.aria-invalid]="
+                form.controls.banking.controls.accountNumber.touched &&
+                form.controls.banking.controls.accountNumber.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.banking.controls.accountNumber.touched &&
+                form.controls.banking.controls.accountNumber.invalid
+                  ? 'accountError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.banking.controls.accountNumber.touched &&
+              form.controls.banking.controls.accountNumber.invalid
+            ) {
+              <p id="accountError" class="text-danger" role="alert">Enter 4–20 digits.</p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="confirmAccountNumber">Confirm account number</label
+            ><input
+              class="form-control"
+              id="confirmAccountNumber"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="confirmAccountNumber"
+              [attr.aria-invalid]="
+                form.controls.banking.controls.confirmAccountNumber.touched &&
+                (form.controls.banking.controls.confirmAccountNumber.invalid ||
+                  form.controls.banking.hasError('accountMismatch'))
+              "
+              [attr.aria-describedby]="
+                form.controls.banking.controls.confirmAccountNumber.touched &&
+                (form.controls.banking.controls.confirmAccountNumber.invalid ||
+                  form.controls.banking.hasError('accountMismatch'))
+                  ? 'confirmAccountError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.banking.controls.confirmAccountNumber.touched &&
+              (form.controls.banking.controls.confirmAccountNumber.invalid ||
+                form.controls.banking.hasError('accountMismatch'))
+            ) {
+              <p id="confirmAccountError" class="text-danger" role="alert">
+                Account numbers must match.
+              </p>
+            }
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="routingNumber">Routing number</label
+            ><input
+              class="form-control"
+              id="routingNumber"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="routingNumber"
+              [attr.aria-invalid]="
+                form.controls.banking.controls.routingNumber.touched &&
+                form.controls.banking.controls.routingNumber.invalid
+              "
+              [attr.aria-describedby]="
+                form.controls.banking.controls.routingNumber.touched &&
+                form.controls.banking.controls.routingNumber.invalid
+                  ? 'routingError'
+                  : null
+              "
+            />
+            @if (
+              form.controls.banking.controls.routingNumber.touched &&
+              form.controls.banking.controls.routingNumber.invalid
+            ) {
+              <p id="routingError" class="text-danger" role="alert">Enter 6–12 digits.</p>
+            }
+          </div>
+        </fieldset>
+      }
+      @case (3) {
+        <h3>Review application</h3>
+        <p>Business: {{ form.controls.business.controls.legalName.value }}</p>
+        <p>
+          Owner: {{ form.controls.owner.controls.firstName.value }}
+          {{ form.controls.owner.controls.lastName.value }}
+        </p>
+        <p>Bank: {{ form.controls.banking.controls.bankName.value }}</p>
+        <p>Account and identifier are masked.</p>
+      }
+    }
+    @if (submitError()) {
+      <p class="text-danger" role="alert">{{ submitError() }}</p>
+    }
+    <div class="d-flex gap-2 mt-3">
+      @if (step() > 0) {
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="submitting()"
+          (click)="previous()"
+        >
+          Back
+        </button>
+      }
+      @if (step() < 3) {
+        <button class="btn btn-primary" type="button" (click)="next()">Next</button>
+      } @else {
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting…' : 'Submit application' }}
+        </button>
+      }
+    </div>
+  </form>
+}

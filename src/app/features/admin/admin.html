@@ -1,0 +1,103 @@
+<h2>Administration</h2>
+<h3>Reviewer assignments</h3>
+<p>Assign, reassign, or unassign applications awaiting review.</p>
+
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="text-danger" role="alert">{{ error() }}</p>
+}
+@if (loading()) {
+  <p role="status">Loading assignments…</p>
+} @else if (loadFailed()) {
+  <button class="btn btn-outline-primary" type="button" (click)="load()">Retry</button>
+} @else if (page(); as result) {
+  @if (error()) {
+    <button class="btn btn-outline-secondary mb-3" type="button" (click)="load()">
+      Reload assignments
+    </button>
+  }
+  @if (result.items.length === 0) {
+    <p>No applications are available.</p>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <caption>
+          Reviewer assignments
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Business</th>
+            <th scope="col">Status</th>
+            <th scope="col">Reviewer assignment</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (application of result.items; track application.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/applications', application.id]">{{
+                  application.businessName
+                }}</a>
+              </td>
+              <td>{{ application.status }}</td>
+              <td>
+                @if (application.status === 'SUBMITTED' || application.status === 'IN_REVIEW') {
+                  <select
+                    #reviewerSelect
+                    class="form-select"
+                    [attr.aria-label]="'Reviewer for ' + application.businessName"
+                    [disabled]="busy()"
+                  >
+                    <option value="" [selected]="application.assignedReviewerId === null">
+                      Unassigned
+                    </option>
+                    @for (reviewer of reviewers(); track reviewer.id) {
+                      <option
+                        [value]="reviewer.id"
+                        [selected]="application.assignedReviewerId === reviewer.id"
+                      >
+                        {{ reviewer.displayName }}
+                      </option>
+                    }
+                  </select>
+                  <button
+                    class="btn btn-outline-primary mt-2"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="save(application, reviewerSelect.value)"
+                    [attr.aria-label]="'Save assignment for ' + application.businessName"
+                  >
+                    Save
+                  </button>
+                } @else {
+                  {{ application.assignedReviewerId || 'Unassigned' }} (not awaiting review)
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="changePage(result.page - 1)"
+        [disabled]="busy() || result.page <= 1"
+      >
+        Previous
+      </button>
+      <span>Page {{ result.page }} · {{ result.totalItems }} applications</span>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="changePage(result.page + 1)"
+        [disabled]="busy() || result.page * result.pageSize >= result.totalItems"
+      >
+        Next
+      </button>
+    </div>
+  }
+}

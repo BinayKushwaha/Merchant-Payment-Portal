@@ -1,0 +1,88 @@
+// Bootstrap 5's Sass partials require legacy imports; see the README.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/utilities/api';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #202b38;
+  background: #f5f7fa;
+}
+
+header,
+main {
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: #e7edf5;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+button,
+select {
+  font: inherit;
+  padding: 0.5rem;
+}
+
+header button {
+  margin-left: 1rem;
+}
+
+nav {
+  display: inline-flex;
+  gap: 1rem;
+  margin-left: 1rem;
+}
+
+.login {
+  max-width: 32rem;
+  margin: 3rem auto;
+}
+
+.login form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 48rem;
+}
+
+th,
+td {
+  text-align: left;
+  border-bottom: 1px solid #c7d0db;
+  padding: 0.75rem;
+}
